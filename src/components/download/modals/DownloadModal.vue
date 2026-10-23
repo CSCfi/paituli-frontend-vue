@@ -141,6 +141,7 @@ const submit = async () => {
   fetching.value = true
   progress.value = 0
   progressLabel.value = t('progress.starting')
+  const submittedAt = Date.now()
 
   let toastErrorMessage = ''
   try {
@@ -206,7 +207,11 @@ const submit = async () => {
       }
       assertJob(job, t('toasts.something_wrong'))
       progress.value = Math.ceil(job.progress * 100)
-      progressLabel.value = t('progress.processing')
+      // Queued jobs or large files can make a job look like it's stuck at 0%,
+      // so after 10 seconds at 0% the label asks the user to keep waiting.
+      progressLabel.value = progress.value == 0 && Date.now() - submittedAt >= 10000
+        ? t(`progress.waiting.${payload.downloadType}`)
+        : t(`progress.processing.${payload.downloadType}`)
       if (job.progress >= 1.0) break
       await sleep(1000)
     }
@@ -455,7 +460,14 @@ onBeforeUnmount(() =>
     "note": "Preparing your download may take a moment. Please wait on this page until the download has started.",
     "progress": {
       "starting": "Starting...",
-      "processing": "Creating your ZIP file...",
+      "waiting": {
+        "ZIP": "Generating ZIP file. Please keep waiting...",
+        "LIST": "Generating file list. Please keep waiting...",
+      },
+      "processing": {
+        "ZIP": "Generating ZIP file...",
+        "LIST": "Generating file list...",
+      },
       "failed": "Failed!",
     },
     "started": {
@@ -492,12 +504,19 @@ onBeforeUnmount(() =>
       "something_wrong": "Jotain meni pieleen latauksen käsittelyn aikana. ",
       "stopped": "Latauksen valmistelu keskeytyi. Yritä uudelleen. ",
       "connection_lost": "Yhteys latauspalveluun katkesi. Tarkista internet-yhteytesi ja yritä uudelleen. ",
-      "please_retry": "Jos ongelma jatkuu, ota yhteyttä CSC:hen",
+      "please_retry": "Jos ongelma jatkuu, ota yhteyttä CSC:hen.",
     },
     "note": "Latauksen valmistelu voi kestää hetken. Odotathan tällä sivulla, kunnes lataus on alkanut.",
     "progress": {
       "starting": "Käynnistetään...",
-      "processing": "ZIP-tiedostoasi luodaan...",
+      "waiting": {
+        "ZIP": "Luodaan ZIP-tiedostoa. Odotathan vielä...",
+        "LIST": "Luodaan tiedostolistaa. Odotathan vielä...",
+      },
+      "processing": {
+        "ZIP": "Luodaan ZIP-tiedostoa...",
+        "LIST": "Luodaan tiedostolistaa...",
+      },
       "failed": "Epäonnistui!",
     },
     "started": {
