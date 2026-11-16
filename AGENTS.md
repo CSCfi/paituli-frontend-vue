@@ -1,6 +1,6 @@
-# CLAUDE.md
+# Paituli Frontend - AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to AI coding agents when working with code in this repository.
 
 ## Project
 
@@ -10,7 +10,7 @@ It talks to a backend at `localhost:8080` (proxied via `/api` in dev mode).
 
 ## Commands
 
-Node and npm are unavailable in the Claude Code environment, these commands are run only by the user. No need to remind the user about this either.
+Node and npm are unavailable in the agent environment, these commands are run only by the user. No need to remind the user about this either.
 ```bash
 npm run dev          # start dev server (proxies /api → localhost:8080)
 npm run build        # type-check + production build
@@ -46,7 +46,6 @@ Other environment variables:
 ## Architecture
 
 ### State management (module pattern)
-
 Global state lives in plain Vue `ref`s exported from modules under `src/modules/`:
 
 | Module | Responsibility |
@@ -58,7 +57,6 @@ Global state lives in plain Vue `ref`s exported from modules under `src/modules/
 | `locale.ts` | i18n instance, locale switching, localized content page loader |
 
 ### Routing and localized content pages
-
 All routes except `/download` and `/preview` render `LocalizedContentView`, which dynamically loads a locale-specific component based on the route name and current locale.
 Content components follow the naming pattern `src/views/content/[RouteName]-[locale].vue` (e.g. `Home-en.vue`, `Home-fi.vue`).
 The loader uses `import.meta.glob` — adding a new content page means creating files matching the pattern and adding a route entry in `routes.ts`.
@@ -67,24 +65,20 @@ The loader uses `import.meta.glob` — adding a new content page means creating 
 It reads the file straight from the archive (`URLS.GEODATA_FETCH_BASE`) instead of via the backend, and resolves glob paths from the dataset's format.
 
 ### Map data flow
-
 1. User picks a dataset → `datasets.ts` sets `currentDataset`
 2. `layers.ts` fetches map sheets from GeoServer WFS as FlatGeoBuf, populates `indexSource`
 3. Selected sheets tracked in `selection.ts` (`selectedOlFeatures` Collection + `selectedFeaturesArray` shallowRef)
 4. Data layer (WMTS) renders automatically based on `currentDataset.data_url`
 
 ### CSC Design System web components
-
 All `c-*` tags (e.g. `<c-button>`, `<c-menu>`, `<c-toasts>`) are CSC Design System web components from `@cscfi/csc-ui`.
 Vue treats them as custom elements (configured in `vite.config.ts`).
 
 ### i18n
-
 Locale is persisted in `localStorage`. Global translation keys (used across components) live in `locale.ts`.
 Component-local translations use `<i18n-t>` or scoped `useI18n()`. The two supported locales are `en` and `fi`.
 
 ### Directives
-
 - `v-help` (`directives/help.ts`) — binds context-sensitive help text shown in the help sidebar panel
 - `v-tooltip` (`directives/tooltip.ts`) — CSC UI tooltip integration
 - `v-control` — from `@cscfi/csc-ui-vue`, for form control binding
