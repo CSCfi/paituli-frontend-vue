@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { onMounted, shallowRef, watch } from 'vue'
 import { OlVectorTileLayer } from 'vue3-openlayers/layers'
 import type VectorTileLayer from 'ol/layer/VectorTile'
 import { applyBackground, applyStyle } from 'ol-mapbox-style'
@@ -8,7 +8,7 @@ import { fallBackFrom, openFreeMapSource, openFreeMapStyle } from '@/modules/lay
 // ol-mapbox-style styles an existing layer, so this applies the OpenFreeMap
 // style once the layer is mounted, and again whenever the style changes.
 // The style's background layer paints the land, so it is applied too.
-const layerRef = ref<{ vectorTileLayer: VectorTileLayer } | null>(null)
+const layerRef = shallowRef<{ vectorTileLayer: VectorTileLayer } | null>(null)
 async function applyOpenFreeMapStyle() {
   const layer = layerRef.value!.vectorTileLayer
   const styleUrl = `https://tiles.openfreemap.org/styles/${openFreeMapStyle.value}`
