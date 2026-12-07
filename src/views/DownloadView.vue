@@ -4,6 +4,7 @@ import MapItem from '@/components/download/map/MapItem.vue'
 import DatasetSelect from '@/components/download/DatasetSelect.vue'
 import DatasetButtons from '@/components/download/DatasetButtons.vue'
 import DownloadSelect from '@/components/download/DownloadSelect.vue'
+import DownloadModal from '@/components/download/modals/DownloadModal.vue'
 
 import { useRoute } from 'vue-router'
 import { computed, ref } from 'vue'
@@ -35,6 +36,11 @@ const tabbed = computed(() => height.value < 870)
 
 const toggleLabel = computed(() =>
   sidebarOpen.value ? t('sidebar.hide') : t('sidebar.show'))
+
+const downloadModalRef = ref<InstanceType<typeof DownloadModal>>()
+function openDownloadModal(paths: string[], labels: string[], size: number) {
+  downloadModalRef.value?.open(paths, labels, size)
+}
 
 </script>
 
@@ -68,7 +74,7 @@ const toggleLabel = computed(() =>
         <div v-else class="grow">
           <c-side-navigation-title>{{ t("titles.dataset") }}</c-side-navigation-title>
           <DatasetButtons :showDownload="false" />
-          <DownloadSelect />
+          <DownloadSelect @download="openDownloadModal" />
         </div>
       </div>
       <!-- Side menu tabs itself if vertical space gets too low -->
@@ -96,10 +102,13 @@ const toggleLabel = computed(() =>
             </div>
           </c-tab-item>
           <c-tab-item value="download">
-            <DownloadSelect />
+            <DownloadSelect @download="openDownloadModal" />
           </c-tab-item>
         </c-tab-items>
       </c-tabs>
+      <!-- The modal sits outside the layouts above, so it stays mounted when
+           the sidebar switches between them -->
+      <DownloadModal ref="downloadModalRef" />
     </nav>
     <!-- Drawer-style tab; Opens and closes the sidebar -->
     <button

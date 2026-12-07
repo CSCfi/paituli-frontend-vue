@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { mdiDownload, mdiEyeOutline } from '@mdi/js'
-import DownloadModal from './modals/DownloadModal.vue'
 import { APP_SETTINGS } from '@/shared/constants'
 import { useI18n } from 'vue-i18n'
 import { currentDataset, licensePath } from '@/modules/datasets'
@@ -88,14 +87,11 @@ const downloadSizeExceeded = computed(() => {
   return downloadSize.value > APP_SETTINGS.MAX_ZIP_SIZE
 })
 
-// Exposed download modal control
-const modalRef = ref()
+const emit = defineEmits<{
+  download: [paths: string[], labels: string[], size: number]
+}>()
 function openDownloadModal() {
-  modalRef.value.open(
-    filePaths.value,
-    fileLabels.value,
-    downloadSize.value,
-  )
+  emit('download', filePaths.value, fileLabels.value, downloadSize.value)
 }
 
 // Tracks selection warning which we will only show once per dataset
@@ -167,8 +163,6 @@ watch(selectedFeaturesArray, () => {
       </div>
     </div>
   </div>
-
-  <DownloadModal ref="modalRef" />
 </template>
 
 <i18n>
