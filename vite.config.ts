@@ -67,6 +67,13 @@ export default defineConfig(({ mode, command }) => {
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/geodata/, '/index/geodata'),
         },
+        // Metax allows the Paituli origins but not localhost, so in dev
+        // VITE_ETSIN_BASE points the metadata modal through here.
+        '/metax': {
+          target: 'https://metax.fairdata.fi',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/metax/, ''),
+        },
       },
     },
     // An alternative base path could be defined only on some modes,
