@@ -57,7 +57,7 @@ export const URLS = {
     'http://urn.fi/',
   ETSIN_METADATA_JSON_BASE:
     import.meta.env.VITE_ETSIN_BASE +
-    '/rest/datasets?format=json&preferred_identifier=',
+    '/v3/datasets?persistent_identifier=',
 
   // Roihu
   ROIHU_GEO_BASE: '/dataset/project_2019680/',

@@ -67,6 +67,14 @@ export default defineConfig(({ mode, command }) => {
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/geodata/, '/index/geodata'),
         },
+        // Metax admits only the browser origins on its CORS allowlist, which
+        // excludes localhost, so in dev the metadata modal reads it through
+        // here. Set as VITE_ETSIN_BASE in .env.development.
+        '/metax': {
+          target: 'https://metax.fairdata.fi',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/metax/, ''),
+        },
       },
     },
     // An alternative base path could be defined only on some modes,
