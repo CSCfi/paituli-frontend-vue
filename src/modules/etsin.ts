@@ -7,41 +7,35 @@ import { URLS } from '@/shared/constants';
 export async function fetchEtsinMetadata(dataset: Dataset): Promise<MetadataParse> {
   const response = await fetch(`${URLS.ETSIN_METADATA_JSON_BASE}${dataset.meta}`)
   if (!response.ok) throw new Error(`HTTP code ${response.status}`)
-  return parseMetadata(await response.json());
+  const { results } = await response.json() as { results: MetadataLike[] }
+  if (!results.length) throw new Error(`No Metax record for ${dataset.meta}`)
+  return parseMetadata(results[0]);
 }
 
+// Metax keys translated text by language code; English is always present
+type Localized = Partial<Record<string, string>>
+
 interface MetadataLike {
-  research_dataset: {
-    remote_resources: {
-      title: string
-      download_url: {
-        identifier: string
-      }
-    }[]
-    description: {
-      fi: string
-      en: string
-    }
-  }
+  remote_resources?: {
+    title?: Localized
+    download_url?: string | null
+  }[]
+  description?: Localized
 }
 
 // For extracting a human-readable description from Etsin metadata
 function parseMetadata(metadata: MetadataLike): MetadataParse {
 
-  const resources = metadata.research_dataset.remote_resources || []
-  const links = resources
-    .filter((item) =>
-      item.title &&
-      item.download_url?.identifier &&
-      !item.download_url.identifier.toLowerCase().includes('paituli.csc.fi/download')
-    )
-    .map((item) => ({
-      title: item.title,
-      url: item.download_url.identifier,
-    }))
+  const localized = (text?: Localized) => text?.[currentLocale.value] ?? text?.en
 
-  const descObj = metadata.research_dataset.description || {}
-  const desc = currentLocale.value == 'fi' ? descObj.fi : descObj.en
+  const links = (metadata.remote_resources || []).flatMap((item) => {
+    const title = localized(item.title)
+    const url = item.download_url
+    if (!title || !url || url.toLowerCase().includes('paituli.csc.fi/download')) return []
+    return [{ title, url }]
+  })
+
+  const desc = localized(metadata.description)
 
   const parseMarkdownishText = (text: string): string => {
     // Markdown-style [title](url)
